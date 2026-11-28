@@ -113,6 +113,6 @@ Push to `main` or trigger **Actions → Build TuxHop → Run workflow**. GitHub 
 2. Compile `TuxHop.exe` via Nuitka (`--onefile --windows-uac-admin`).
 3. Upload `TuxHop.exe` as a downloadable workflow artifact.
 
-## License & Attribution
-
-- The bundled `grubx64.efi` binary is part of **GNU GRUB**, licensed under the **GNU General Public License v3.0 (GPLv3)**.
+## 🙌 Credits
+- Built by **noob** (`thenoobtheorist`) with architectural & coding assistance from **Gemini Code Assist**.
+- Bundles `grubx64.efi` from [GNU GRUB](https://gnu.org) (`GPLv3`).
