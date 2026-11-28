@@ -1,8 +1,19 @@
-# TuxHop
+# TuxHop v0.1.0-alpha
+
+> ⚠️ **Alpha 1 Release:** Early build—always back up important files and disable BitLocker before modifying boot entries.
 
 **TuxHop** is a lightweight, low-RAM (<45 MB) Windows desktop utility written in Python that lets you boot and install a Linux `.iso` directly from your Windows hard drive—no USB flash drive required.
 
 It inspects your PC hardware, verifies BitLocker status, stages the ISO to `C:\TuxHop\target.iso`, configures a one-time UEFI GRUB2 loopback boot entry, and automatically generates a distro-tailored post-install Linux performance optimizer (`C:\TuxHop\tuxhop-optimize.sh`).
+
+---
+
+## Alpha 1 Roadmap
+
+- [x] UEFI ISO Chainloading (`grubx64.efi` + `bcdedit /bootsequence`)
+- [x] Hardware Compatibility Report (CPU, GPU, RAM, Firmware, BitLocker)
+- [x] Auto Performance Script (`C:\TuxHop\tuxhop-optimize.sh`)
+- [ ] Legacy BIOS support *(planned for Alpha 2)*
 
 ---
 

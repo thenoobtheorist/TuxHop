@@ -236,7 +236,7 @@ class TuxHopApp(ctk.CTk):
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("green")
 
-        self.title("TuxHop")
+        self.title("TuxHop v0.1.0-alpha")
         self.geometry("680x600")
         self.minsize(640, 540)
         self.configure(fg_color=BG_DARK)
@@ -291,14 +291,29 @@ class TuxHopApp(ctk.CTk):
             icon_lbl = ctk.CTkLabel(header, image=self._header_img, text="")
             icon_lbl.grid(row=0, column=0, rowspan=2, padx=(0, 10), sticky="w")
 
+        title_row = ctk.CTkFrame(header, fg_color="transparent")
+        title_row.grid(row=0, column=1, sticky="sw")
+
         title_lbl = ctk.CTkLabel(
-            header,
+            title_row,
             text=APP_TITLE,
             font=("Segoe UI", 18, "bold"),
             text_color=TEXT_PRIMARY,
             anchor="w",
         )
-        title_lbl.grid(row=0, column=1, sticky="sw")
+        title_lbl.pack(side="left")
+
+        alpha_pill = ctk.CTkLabel(
+            title_row,
+            text="ALPHA 1",
+            font=("Segoe UI", 10, "bold"),
+            fg_color="#2a2a2e",
+            text_color=TEXT_MUTED,
+            corner_radius=4,
+            padx=6,
+            pady=1,
+        )
+        alpha_pill.pack(side="left", padx=(8, 0))
 
         sub_lbl = ctk.CTkLabel(
             header,
