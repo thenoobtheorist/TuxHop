@@ -112,3 +112,7 @@ Push to `main` or trigger **Actions → Build TuxHop → Run workflow**. GitHub 
 1. Strip the white background from `icon.png` and generate a multi-resolution `icon.ico`.
 2. Compile `TuxHop.exe` via Nuitka (`--onefile --windows-uac-admin`).
 3. Upload `TuxHop.exe` as a downloadable workflow artifact.
+
+## License & Attribution
+
+- The bundled `grubx64.efi` binary is part of **GNU GRUB**, licensed under the **GNU General Public License v3.0 (GPLv3)**.
