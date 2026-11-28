@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Nuitka build artifacts
+*.build/
+*.dist/
+*.onefile-build/
+
+# Binaries & ISOs
+*.exe
+*.iso
+icon.ico
+
+# OS files
+.DS_Store
+Thumbs.db

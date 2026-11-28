@@ -1,0 +1,100 @@
+name: Build TuxHop
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install customtkinter pycdlib Pillow nuitka
+
+      - name: Convert icon.png to transparent multi-res icon.ico
+        shell: python
+        run: |
+          from PIL import Image
+          import os
+
+          if not os.path.exists("icon.png"):
+              raise FileNotFoundError("icon.png is required in the repository root.")
+
+          img = Image.open("icon.png").convert("RGBA")
+          pixels = img.load()
+          width, height = img.size
+
+          # Strip near-white outer background into alpha transparency via flood-fill from edges
+          visited = set()
+          stack = []
+          for x in range(width):
+              stack.append((x, 0))
+              stack.append((x, height - 1))
+          for y in range(height):
+              stack.append((0, y))
+              stack.append((width - 1, y))
+
+          def is_white_bg(r, g, b, a):
+              return a > 0 and r >= 240 and g >= 240 and b >= 240
+
+          while stack:
+              cx, cy = stack.pop()
+              if (cx, cy) in visited or cx < 0 or cy < 0 or cx >= width or cy >= height:
+                  continue
+              visited.add((cx, cy))
+              r, g, b, a = pixels[cx, cy]
+              if is_white_bg(r, g, b, a):
+                  pixels[cx, cy] = (r, g, b, 0)
+                  stack.extend([(cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)])
+
+          # Auto-crop to non-transparent bounding box with 4% padding
+          bbox = img.getbbox()
+          if bbox:
+              cropped = img.crop(bbox)
+              cw, ch = cropped.size
+              side = max(cw, ch)
+              pad = max(1, int(round(side * 0.04)))
+              canvas_size = side + pad * 2
+              square = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+              offset_x = (canvas_size - cw) // 2
+              offset_y = (canvas_size - ch) // 2
+              square.paste(cropped, (offset_x, offset_y), cropped)
+          else:
+              square = img
+
+          sizes = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
+          square.save("icon.ico", format="ICO", sizes=sizes)
+          print("Generated icon.ico successfully.")
+
+      - name: Verify bundled assets
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "grubx64.efi")) {
+            Write-Error "grubx64.efi is missing from the repository root. Place a signed/standalone GRUB2 x86_64 EFI binary at grubx64.efi before building."
+            exit 1
+          }
+
+      - name: Compile TuxHop.exe with Nuitka
+        run: |
+          python -m nuitka --onefile --windows-console-mode=disable --windows-uac-admin --windows-icon-from-ico=icon.ico --include-data-file=grubx64.efi=grubx64.efi --include-data-file=icon.ico=icon.ico --output-filename=TuxHop.exe tuxhop.py
+
+      - name: Upload TuxHop.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TuxHop-Windows-x64
+          path: TuxHop.exe
+          if-not-empty: true
