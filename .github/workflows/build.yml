@@ -96,6 +96,42 @@ jobs:
         run: |
           python -m nuitka --onefile --assume-yes-for-downloads --enable-plugin=tk-inter --include-package-data=customtkinter --windows-console-mode=disable --windows-uac-admin --windows-icon-from-ico=icon.ico --include-data-file=grubx64.efi=grubx64.efi --include-data-file=icon.ico=icon.ico --include-data-file=icon.png=icon.png --output-filename=TuxHop.exe tuxhop.py
 
+      - name: Launch TuxHop.exe & Capture UI Screenshot
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+
+          $proc = Start-Process -FilePath ".\TuxHop.exe" -PassThru
+          Start-Sleep -Seconds 7
+
+          if ($proc.HasExited -and $proc.ExitCode -ne 0) {
+            Write-Error "TuxHop.exe exited unexpectedly with exit code $($proc.ExitCode)."
+            exit 1
+          }
+
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          try {
+            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save("ui-preview.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            Write-Host "Saved UI screenshot to ui-preview.png ($($bounds.Width)x$($bounds.Height))."
+          } finally {
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            if (-not $proc.HasExited) {
+              Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            }
+          }
+
+      - name: Upload UI Screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: TuxHop-UI-Screenshot
+          path: ui-preview.png
+          if-no-files-found: warn
+
       - name: Upload TuxHop.exe artifact
         uses: actions/upload-artifact@v4
         with:
