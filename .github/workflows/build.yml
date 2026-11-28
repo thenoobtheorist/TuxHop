@@ -125,6 +125,27 @@ jobs:
             }
           }
 
+      - name: Generate SHA-256 & Scan with VirusTotal
+        shell: powershell
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          $sha256 = (Get-FileHash .\TuxHop.exe -Algorithm SHA256).Hash.ToLower()
+          "EXE_SHA256=$sha256" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          $vtUrl = "https://www.virustotal.com/gui/file/$sha256"
+          "VT_URL=$vtUrl" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "TuxHop.exe SHA-256: $sha256"
+          Write-Host "VirusTotal URL: $vtUrl"
+
+          if (-not [string]::IsNullOrWhiteSpace($env:VT_API_KEY)) {
+            Write-Host "Uploading TuxHop.exe to VirusTotal..."
+            $vtResp = curl.exe -s -X POST "https://www.virustotal.com/api/v3/files" -H "x-apikey: $env:VT_API_KEY" -F "file=@TuxHop.exe"
+            Write-Host "VirusTotal upload completed."
+          } else {
+            Write-Host "VT_API_KEY secret not set; skipping automatic VirusTotal upload."
+          }
+
       - name: Upload UI Screenshot
         uses: actions/upload-artifact@v4
         with:
@@ -146,3 +167,9 @@ jobs:
           files: TuxHop.exe
           prerelease: ${{ contains(github.ref, 'alpha') }}
           generate_release_notes: true
+          body: |
+            > ⚠️ **Reminder:** Always disable or pause **BitLocker / Device Encryption** on `C:` (and back up important files) before running TuxHop.
+
+            ### Verification
+            - **SHA-256 (`TuxHop.exe`):** `${{ env.EXE_SHA256 }}`
+            - [🔍 View VirusTotal Scan](${{ env.VT_URL }})
