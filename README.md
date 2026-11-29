@@ -1,6 +1,6 @@
-# TuxHop v0.1.0-alpha
+# TuxHop v0.1.1
 
-> ⚠️ **Alpha 1 Release:** Early build—always back up important files and disable BitLocker before modifying boot entries.
+> ⚠️ **v0.1.1 Release:** Always back up important files and pause/disable BitLocker before modifying boot entries.
 
 **TuxHop** is a lightweight, low-RAM (<45 MB) Windows desktop utility written in Python that lets you boot and install a Linux `.iso` directly from your Windows hard drive—no USB flash drive required.
 

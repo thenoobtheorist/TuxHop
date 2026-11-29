@@ -94,7 +94,7 @@ jobs:
 
       - name: Compile TuxHop.exe with Nuitka
         run: |
-          python -m nuitka --onefile --assume-yes-for-downloads --enable-plugin=tk-inter --include-package-data=customtkinter --windows-console-mode=disable --windows-uac-admin --windows-icon-from-ico=icon.ico --include-data-file=grubx64.efi=grubx64.efi --include-data-file=icon.ico=icon.ico --include-data-file=icon.png=icon.png --output-filename=TuxHop.exe tuxhop.py
+          python -m nuitka --onefile --assume-yes-for-downloads --enable-plugin=tk-inter --include-package-data=customtkinter --windows-console-mode=disable --windows-uac-admin --windows-icon-from-ico=icon.ico --file-version=0.1.1.0 --product-version=0.1.1 --include-data-file=grubx64.efi=grubx64.efi --include-data-file=icon.ico=icon.ico --include-data-file=icon.png=icon.png --output-filename=TuxHop.exe main.py
 
       - name: Launch TuxHop.exe & Capture UI Screenshot
         shell: powershell
